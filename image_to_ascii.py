@@ -147,6 +147,9 @@ def rgb_to_xyz(r, g, b):
     b_vector = np.array([math.cos((240/360)*2*math.pi)*b, math.sin((240/360)*2*math.pi)*b, b])
 
     out = r_vector + g_vector + b_vector
+    # The x and y axes have squared length 3/2 in RGB space, but the
+    # brightness axis (1, 1, 1) has squared length 3. Give them equal scale.
+    out[2] /= math.sqrt(2)
     out = tuple(int(round(item)) for item in out)
     return out
 
@@ -160,6 +163,8 @@ def calculate_distance_xyz(x1, y1, z1, x2, y2, z2):
 def termcolor_colors():
     """termcolor colors mapping"""
     data = {
+        'black': (12, 12, 12),
+        'dark_grey': (118, 118, 118),
         'red': (197, 15, 31),
         'green': (19, 161, 14),
         'yellow': (193, 156, 0),
@@ -172,9 +177,7 @@ def termcolor_colors():
 
 
 def closest_point(points, single):
-    """match single point to the closest from the points list; coords are x, y
-    -that won't work as i thought, because of ignoring amplitude e.g. (0, 0, 0) is equal to (255, 255, 255)
-    """
+    """Match a point to its nearest palette entry in all three dimensions."""
     distances = []
     for point in points:
         dist = calculate_distance_xyz(*point, *single)
